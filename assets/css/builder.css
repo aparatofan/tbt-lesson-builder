@@ -177,6 +177,7 @@
 .tbtlb-pollq:first-child { border-top: 0; padding-top: var(--tbt-s2); }
 .tbtlb-pollq .tbtlb-num { margin-top: 0; }
 .tbtlb-pollq h4 { font: 500 17px/1.4 var(--tbt-font-content); margin: 2px 0 10px; color: var(--tbt-ink); }
+.tbtlb-pollq h4 .tbtlb-chip { margin-left: var(--tbt-s2); vertical-align: 2px; }
 .tbtlb-pollq ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .tbtlb-pollq li { display: grid; grid-template-columns: 24px 1fr; gap: var(--tbt-s2); font-size: 15px; padding: var(--tbt-s2) var(--tbt-s3); margin: 0; border-radius: 10px; background: var(--tbt-input); }
 .tbtlb-pollq li b { color: var(--tbt-muted); }
