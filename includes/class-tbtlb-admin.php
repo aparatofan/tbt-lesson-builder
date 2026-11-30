@@ -191,7 +191,7 @@ final class TBTLB_Admin {
 
 				<section class="tbtlb-stage" id="tbtlb-s-poll">
 					<h2><?php esc_html_e( 'Poll', 'tbt-lesson-builder' ); ?></h2>
-					<p class="tbtlb-lead"><?php esc_html_e( 'Paste the questions from Word, each followed by its answers (A–D). The builder makes the poll, and students earn points for voting.', 'tbt-lesson-builder' ); ?></p>
+					<p class="tbtlb-lead"><?php esc_html_e( 'Paste the questions from Word, each followed by its answers (A–D, up to J). End a question with (choose up to 3) or (choose any) to allow several answers. The builder makes the poll, and students earn points for voting.', 'tbt-lesson-builder' ); ?></p>
 					<div class="tbtlb-field">
 						<div class="tbtlb-row-between"><label for="tbtlb-poll"><?php esc_html_e( 'Poll questions', 'tbt-lesson-builder' ); ?></label><span class="tbtlb-hint" id="tbtlb-poll-count"></span></div>
 						<textarea id="tbtlb-poll" class="tbtlb-content" rows="8" data-bind="poll" placeholder="Which insight about stress do you find most surprising?&#10;A. …&#10;B. …&#10;C. …&#10;D. …"></textarea>

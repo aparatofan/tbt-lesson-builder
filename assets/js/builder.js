@@ -176,24 +176,39 @@
 		if (line.length >= 2 && line.slice(-2) === '**') { line = line.slice(0, -2).replace(/\s+$/, ''); }
 		return line;
 	}
+	/* A question line ending in "(choose up to 3)" or "(choose any)" (TBT Poll 0.3.0). */
+	var POLL_MARKER = /\(\s*choose\s+(?:up\s+to\s+(\d{1,2})|any)\s*\)\s*$/i;
 	function parsePoll(text) {
 		var qs = [];
 		String(text || '').split(/\r\n|\r|\n/).forEach(function (raw) {
 			var line = pollCleanLine(raw);
 			if (!line) { return; }
-			var m = line.match(/^[A-Fa-f][.)]\s*([\s\S]*)$/);
+			// A–J, but never "e.g." or "i.e."
+			var m = line.match(/^[A-Ja-j][.)](?![A-Za-z][.)])\s*([\s\S]*)$/);
 			if (m) {
 				if (!qs.length) { qs.push({ q: null, a: [] }); }
 				qs[qs.length - 1].a.push(pollCleanLine(m[1]));
 				return;
 			}
-			qs.push({ q: line, a: [] });
+			var q = { q: line, a: [] };
+			var mk = line.match(POLL_MARKER);
+			if (mk) {
+				q.q = pollCleanLine(line.replace(POLL_MARKER, ''));
+				q.max = mk[1] ? parseInt(mk[1], 10) : 0;
+			}
+			qs.push(q);
 		});
 		return qs;
 	}
+	/** 1 = one answer, 0 = choose any, N = choose up to N (N >= the answers counts as any). */
+	function pollMax(q) {
+		if (typeof q.max !== 'number') { return 1; }
+		return q.max >= 2 && q.max >= q.a.length ? 0 : q.max;
+	}
 	function pollReady(qs) {
 		return qs.length >= 1 && qs.length <= 5 && qs.every(function (q) {
-			return q.q && q.a.length >= 2 && q.a.length <= 6 && q.a.every(Boolean);
+			var max = typeof q.max === 'number' ? q.max : 0;
+			return q.q && q.a.length >= 2 && q.a.length <= 10 && q.a.every(Boolean) && max !== 1 && max >= 0;
 		});
 	}
 
@@ -897,18 +912,29 @@
 		box.textContent = '';
 		qs.forEach(function (q, i) {
 			var ol = el('ol', {}, q.a.map(function (a, j) {
-				return el('li', {}, [el('b', { text: 'ABCDEF'.charAt(j) || '?' }), el('span', { text: a || '(answer missing)' })]);
+				return el('li', {}, [el('b', { text: 'ABCDEFGHIJ'.charAt(j) || '?' }), el('span', { text: a || '(answer missing)' })]);
 			}));
-			var body = el('div', {}, [el('h4', { text: q.q || '(question missing)' }), ol]);
+			var title = el('h4', {}, [el('span', { text: q.q || '(question missing)' })]);
+			var max = pollMax(q);
+			if (max === 0) { title.appendChild(chip('choose any', 'warn')); }
+			if (max >= 2) { title.appendChild(chip('choose up to ' + max, 'warn')); }
+			var body = el('div', {}, [title, ol]);
+			var chips = [];
 			if (q.a.length !== 4) {
-				var bad = q.a.length < 2 || q.a.length > 6;
-				body.appendChild(el('div', { className: 'tbtlb-chips' }, [chip(plural(q.a.length, 'answer', 'answers') + ', needs 4', bad ? 'err' : 'warn')]));
+				var bad = q.a.length < 2 || q.a.length > 10;
+				chips.push(chip(plural(q.a.length, 'answer', 'answers') + ', needs 4', bad ? 'err' : 'warn'));
+			}
+			if (typeof q.max === 'number' && (q.max === 1 || q.max < 0)) {
+				chips.push(chip('“choose up to” needs a number from 2 to ' + Math.max(2, q.a.length - 1), 'err'));
+			}
+			if (chips.length) {
+				body.appendChild(el('div', { className: 'tbtlb-chips' }, chips));
 			}
 			box.appendChild(el('div', { className: 'tbtlb-pollq' }, [el('span', { className: 'tbtlb-num', text: String(i + 1) }), body]));
 		});
 		var ok = pollReady(qs);
 		var count = $('#tbtlb-poll-count');
-		count.textContent = qs.length ? (ok ? plural(qs.length, 'question', 'questions') + ', ready' : (qs.length > 5 ? 'At most 5 questions' : plural(qs.length, 'question', 'questions') + ', not ready yet')) : 'Questions, each followed by answers A–D';
+		count.textContent = qs.length ? (ok ? plural(qs.length, 'question', 'questions') + ', ready' : (qs.length > 5 ? 'At most 5 questions' : plural(qs.length, 'question', 'questions') + ', not ready yet')) : 'Questions, each followed by answers A–D (up to J)';
 		return { ok: ok, any: qs.length > 0, count: qs.length };
 	}
 
